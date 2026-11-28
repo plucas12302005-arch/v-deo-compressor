@@ -1,0 +1,15 @@
+{
+  "name": "compacta-mp4",
+  "version": "1.0.0",
+  "description": "Ferramenta local 100% funcional de compressão de vídeos MP4 com controle preciso de tamanho alvo (MB) usando FFmpeg 2-Pass.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "cli": "node cli.js",
+    "test": "node test/test_compressor.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

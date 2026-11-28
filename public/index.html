@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompactaMP4 — Compressor Inteligente de Vídeos MP4</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="3.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9.5 9.2L14.5 12L9.5 14.8V9.2Z" fill="currentColor"/>
+            <path d="M18.5 2V5M18.5 19V22M5.5 2V5M5.5 19V22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">Compacta<span class="brand-accent">MP4</span></span>
+          <span class="brand-tag">Motor 2-Pass de Precisão</span>
+        </div>
+      </div>
+
+      <div class="topbar-badges">
+        <div class="status-pill" id="engineStatusPill">
+          <span class="status-dot"></span>
+          <span id="engineStatusText">Verificando FFmpeg...</span>
+        </div>
+        <div class="privacy-pill" title="Todo processamento acontece localmente no seu computador">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>100% Local</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- STEP 1: UPLOAD VIEW -->
+    <section id="viewUpload" class="view active">
+      <div class="hero">
+        <div class="hero-chip">Compressão precisa por tamanho alvo (MB)</div>
+        <h1>Reduza vídeos MP4 para o <span class="gradient-text">tamanho exato</span> que você precisa</h1>
+        <p class="hero-subtitle">
+          Envie um MP4 de <strong>100 MB</strong> e defina o alvo para <strong>20 MB</strong> (ou qualquer tamanho).
+          O motor FFmpeg 2-Pass calcula a taxa de bits ideal e otimiza a imagem automaticamente sem sair do seu PC.
+        </p>
+      </div>
+
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Clique ou arraste um vídeo MP4 para enviar">
+        <input type="file" id="fileInput" accept="video/mp4,video/*,.mp4,.mov,.mkv,.webm,.avi,.m4v" hidden />
+
+        <div class="dropzone-idle" id="dropzoneIdle">
+          <div class="dropzone-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h2>Arraste seu vídeo MP4 aqui</h2>
+          <p>ou clique para escolher um arquivo do computador</p>
+          <button type="button" class="btn btn-primary btn-lg" id="browseBtn">
+            Selecionar Vídeo MP4
+          </button>
+          <div class="dropzone-meta">
+            <span>MP4, MOV, MKV, WEBM, AVI</span>
+            <span class="dot-sep">•</span>
+            <span>Até 4 GB</span>
+            <span class="dot-sep">•</span>
+            <span>Saída MP4 Universal (H.264 / H.265)</span>
+          </div>
+        </div>
+
+        <div class="dropzone-uploading hidden" id="dropzoneUploading">
+          <div class="upload-spinner"></div>
+          <h3 id="uploadFileName">Enviando vídeo...</h3>
+          <div class="progress-track upload-track">
+            <div class="progress-fill" id="uploadProgressFill" style="width: 0%"></div>
+          </div>
+          <div class="upload-stats">
+            <span id="uploadPercent">0%</span>
+            <span id="uploadBytesText">Preparando...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon indigo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+            </svg>
+          </div>
+          <h3>Tamanho Alvo Exato</h3>
+          <p>Codificação 2-Pass real com proteção anti-excesso: definiu 20 MB, o vídeo final fica garantidamente abaixo de 20 MB.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon emerald">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </div>
+          <h3>Otimização Inteligente</h3>
+          <p>Ajusta automaticamente resolução, taxa de áudio e distribuição de bits por cena para manter máxima nitidez.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <h3>Prévia Antes e Depois</h3>
+          <p>Assista ao vídeo original e ao comprimido lado a lado antes de baixar, pronto para WhatsApp, Discord e Web.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: CONFIGURE VIEW -->
+    <section id="viewConfigure" class="view hidden">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Configurar Compressão</h2>
+          <p class="section-subtitle" id="configFileNameDisplay">video.mp4</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="changeFileBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Trocar Vídeo
+        </button>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left column: Video preview & source specs -->
+        <div class="card video-card">
+          <div class="video-frame">
+            <video id="sourceVideoPlayer" controls playsinline preload="metadata"></video>
+          </div>
+
+          <div class="specs-header">
+            <span class="specs-label">Arquivo Original</span>
+            <span class="size-badge original" id="origSizeBadge">0 MB</span>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="spec-k">Duração</span>
+              <span class="spec-v" id="metaDuration">--</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">Resolução</span>
+              <span class="spec-v" id="metaResolution">--</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">FPS</span>
+              <span class="spec-v" id="metaFps">--</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">Bitrate</span>
+              <span class="spec-v" id="metaBitrate">--</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">Codec Vídeo</span>
+              <span class="spec-v" id="metaCodec">--</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">Áudio</span>
+              <span class="spec-v" id="metaAudio">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Compression controls -->
+        <div class="card controls-card">
+          <!-- Mode Tabs -->
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="mode-tab active" data-mode="target_size" role="tab" aria-selected="true">
+              Tamanho Alvo (MB)
+            </button>
+            <button type="button" class="mode-tab" data-mode="percentage" role="tab" aria-selected="false">
+              Porcentagem (%)
+            </button>
+            <button type="button" class="mode-tab" data-mode="crf" role="tab" aria-selected="false">
+              Qualidade (CRF)
+            </button>
+          </div>
+
+          <!-- Panel: Target Size (MB) -->
+          <div id="panelTargetSize" class="mode-panel active">
+            <div class="target-hero-row">
+              <div>
+                <label for="targetMbInput" class="control-label">Tamanho Máximo Desejado</label>
+                <div class="target-comparison-line">
+                  <span id="origCompareText">100.0 MB</span>
+                  <span class="arrow">→</span>
+                  <strong id="targetCompareText" class="accent-value">20.0 MB</strong>
+                  <span class="savings-pill" id="targetSavingsPill">-80%</span>
+                </div>
+              </div>
+              <div class="mb-input-wrap">
+                <input type="number" id="targetMbInput" min="0.2" step="0.5" value="20" aria-label="Tamanho alvo em MB" />
+                <span class="mb-unit">MB</span>
+              </div>
+            </div>
+
+            <div class="slider-wrap">
+              <input type="range" id="targetMbSlider" min="0.5" max="100" step="0.1" value="20" />
+              <div class="slider-labels">
+                <span id="sliderMinLabel">0.5 MB</span>
+                <span id="sliderMidLabel">50 MB</span>
+                <span id="sliderMaxLabel">95 MB</span>
+              </div>
+            </div>
+
+            <div class="presets-block">
+              <span class="control-sublabel">Atalhos rápidos</span>
+              <div class="preset-pills" id="targetPresets">
+                <button type="button" class="preset-pill" data-preset-ratio="0.20">Reduzir 80%</button>
+                <button type="button" class="preset-pill" data-preset-ratio="0.50">Metade (50%)</button>
+                <button type="button" class="preset-pill" data-preset-mb="8">Discord (8 MB)</button>
+                <button type="button" class="preset-pill" data-preset-mb="16">WhatsApp (16 MB)</button>
+                <button type="button" class="preset-pill" data-preset-mb="20">20 MB</button>
+                <button type="button" class="preset-pill" data-preset-mb="25">E-mail (25 MB)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: Percentage -->
+          <div id="panelPercentage" class="mode-panel hidden">
+            <div class="target-hero-row">
+              <div>
+                <label for="reductionSlider" class="control-label">Quanto deseja reduzir?</label>
+                <div class="target-comparison-line">
+                  <span>Tamanho estimado:</span>
+                  <strong id="pctTargetMbText" class="accent-value">20.0 MB</strong>
+                </div>
+              </div>
+              <div class="pct-display" id="reductionPctDisplay">-80%</div>
+            </div>
+
+            <div class="slider-wrap">
+              <input type="range" id="reductionSlider" min="10" max="95" step="1" value="80" />
+              <div class="slider-labels">
+                <span>-10% (leve)</span>
+                <span>-50% (metade)</span>
+                <span>-95% (máximo)</span>
+              </div>
+            </div>
+
+            <div class="presets-block">
+              <span class="control-sublabel">Níveis rápidos</span>
+              <div class="preset-pills">
+                <button type="button" class="preset-pill" data-pct="40">-40% Leve</button>
+                <button type="button" class="preset-pill" data-pct="60">-60% Médio</button>
+                <button type="button" class="preset-pill active" data-pct="80">-80% Forte (100→20)</button>
+                <button type="button" class="preset-pill" data-pct="90">-90% Extremo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: CRF Quality -->
+          <div id="panelCrf" class="mode-panel hidden">
+            <label class="control-label">Nível de Qualidade Visual (CRF)</label>
+            <div class="crf-grid">
+              <button type="button" class="crf-card" data-crf="23">
+                <strong>Alta Qualidade</strong>
+                <span>CRF 23 • Quase sem perdas</span>
+              </button>
+              <button type="button" class="crf-card active" data-crf="28">
+                <strong>Equilibrado</strong>
+                <span>CRF 28 • Ótima redução</span>
+              </button>
+              <button type="button" class="crf-card" data-crf="32">
+                <strong>Forte</strong>
+                <span>CRF 32 • Arquivo bem menor</span>
+              </button>
+              <button type="button" class="crf-card" data-crf="36">
+                <strong>Ultra Compacto</strong>
+                <span>CRF 36 • Prioriza peso mínimo</span>
+              </button>
+            </div>
+            <div class="slider-wrap" style="margin-top: 14px;">
+              <input type="range" id="crfSlider" min="18" max="42" step="1" value="28" />
+              <div class="slider-labels">
+                <span>18 (Maior qualidade)</span>
+                <span id="crfValueLabel">CRF 28</span>
+                <span>42 (Menor arquivo)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Estimation Banner -->
+          <div class="estimate-box" id="estimateBox">
+            <div class="estimate-top">
+              <span class="estimate-title">Plano Calculado pelo Motor</span>
+              <span class="quality-badge" id="estQualityBadge">Boa</span>
+            </div>
+            <div class="estimate-metrics">
+              <div class="est-metric">
+                <span>Vídeo</span>
+                <strong id="estVideoBitrate">--</strong>
+              </div>
+              <div class="est-metric">
+                <span>Áudio</span>
+                <strong id="estAudioBitrate">--</strong>
+              </div>
+              <div class="est-metric">
+                <span>Resolução</span>
+                <strong id="estResolution">--</strong>
+              </div>
+              <div class="est-metric">
+                <span>Método</span>
+                <strong id="estMethod">2-Pass</strong>
+              </div>
+            </div>
+            <div class="estimate-alert hidden" id="estimateAlert"></div>
+          </div>
+
+          <!-- Collapsible Advanced Options -->
+          <details class="advanced-box">
+            <summary>
+              <span>Opções Avançadas (Codec, Resolução, Velocidade, Áudio)</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+            <div class="advanced-grid">
+              <div class="field">
+                <label for="optCodec">Codec de Vídeo</label>
+                <select id="optCodec">
+                  <option value="libx264" selected>H.264 (Compatibilidade Universal)</option>
+                  <option value="libx265">H.265 / HEVC (+35% eficiência)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="optResolution">Resolução</label>
+                <select id="optResolution">
+                  <option value="auto" selected>Automática (Recomendado)</option>
+                  <option value="original">Manter Original</option>
+                  <option value="1080">1080p (Full HD)</option>
+                  <option value="720">720p (HD)</option>
+                  <option value="480">480p (SD)</option>
+                  <option value="360">360p (Compacto)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="optPreset">Velocidade / Eficiência</label>
+                <select id="optPreset">
+                  <option value="veryfast">Rápido (menos tempo)</option>
+                  <option value="fast">Ágil</option>
+                  <option value="medium" selected>Equilibrado (Recomendado)</option>
+                  <option value="slow">Máxima Qualidade (mais lento)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="optAudio">Áudio</label>
+                <select id="optAudio">
+                  <option value="auto" selected>Automático (Inteligente)</option>
+                  <option value="128">128 kbps (Alta)</option>
+                  <option value="96">96 kbps (Padrão)</option>
+                  <option value="64">64 kbps (Compacto)</option>
+                  <option value="mute">Remover Áudio (Mudo)</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <button type="button" class="btn btn-primary btn-compress" id="startCompressBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="4 14 10 14 10 20"/>
+              <polyline points="20 10 14 10 14 4"/>
+              <line x1="14" y1="10" x2="21" y2="3"/>
+              <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+            <span id="compressBtnLabel">Comprimir Vídeo</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: PROGRESS VIEW -->
+    <section id="viewProgress" class="view hidden">
+      <div class="card progress-card">
+        <div class="progress-header">
+          <div>
+            <span class="live-chip"><span class="pulse-dot"></span> Processando com FFmpeg</span>
+            <h2 id="progFileName">video.mp4</h2>
+            <p class="progress-subtitle" id="progTargetSummary">Alvo: ≤ 20.0 MB</p>
+          </div>
+          <div class="progress-big-pct" id="progPercentText">0%</div>
+        </div>
+
+        <div class="progress-track big-track">
+          <div class="progress-fill animated" id="progBarFill" style="width: 0%"></div>
+        </div>
+
+        <p class="progress-phase-label" id="progPhaseLabel">Iniciando análise do vídeo...</p>
+
+        <div class="phase-steps" id="phaseSteps">
+          <div class="phase-step active" id="stepPass1">
+            <span class="step-num">1</span>
+            <span>Análise de Cenas (Pass 1)</span>
+          </div>
+          <div class="phase-connector"></div>
+          <div class="phase-step" id="stepPass2">
+            <span class="step-num">2</span>
+            <span>Compressão Precisa (Pass 2)</span>
+          </div>
+          <div class="phase-connector"></div>
+          <div class="phase-step" id="stepDone">
+            <span class="step-num">3</span>
+            <span>Otimização MP4 (Faststart)</span>
+          </div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-card">
+            <span class="tel-label">Velocidade</span>
+            <strong class="tel-value" id="telSpeed">--</strong>
+          </div>
+          <div class="telemetry-card">
+            <span class="tel-label">Decorrido</span>
+            <strong class="tel-value" id="telElapsed">0s</strong>
+          </div>
+          <div class="telemetry-card">
+            <span class="tel-label">Tempo Restante</span>
+            <strong class="tel-value" id="telEta">Calculando...</strong>
+          </div>
+          <div class="telemetry-card">
+            <span class="tel-label">Bitrate Alvo</span>
+            <strong class="tel-value" id="telBitrate">--</strong>
+          </div>
+        </div>
+
+        <div class="progress-actions">
+          <button type="button" class="btn btn-danger-ghost" id="cancelJobBtn">
+            Cancelar Compressão
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: RESULT VIEW -->
+    <section id="viewResult" class="view hidden">
+      <div class="card result-hero-card">
+        <div class="result-top">
+          <div>
+            <div class="result-badges">
+              <span class="badge-success">✓ Compressão Concluída</span>
+              <span class="badge-target" id="resTargetCheckBadge">Dentro do limite</span>
+            </div>
+            <h2 id="resFileName">video_comprimido.mp4</h2>
+          </div>
+          <div class="result-savings-hero">
+            <span class="savings-big" id="resReductionPct">-80.5%</span>
+            <span class="savings-sub" id="resSavedMb">80.5 MB economizados</span>
+          </div>
+        </div>
+
+        <!-- Proportional Size Visual Comparison -->
+        <div class="size-bars">
+          <div class="size-bar-row">
+            <div class="size-bar-label">
+              <span>Original</span>
+              <strong id="resOrigSizeText">100.0 MB</strong>
+            </div>
+            <div class="size-bar-track">
+              <div class="size-bar-fill orig" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="size-bar-row">
+            <div class="size-bar-label">
+              <span>Comprimido</span>
+              <strong class="emerald-text" id="resFinalSizeText">19.4 MB</strong>
+            </div>
+            <div class="size-bar-track">
+              <div class="size-bar-fill comp" id="resFinalBarFill" style="width: 20%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-cta-row">
+          <a href="#" class="btn btn-primary btn-lg" id="downloadBtn" download>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Baixar MP4 Comprimido
+          </a>
+          <button type="button" class="btn btn-secondary" id="recompressBtn">
+            Comprimir com Outro Tamanho
+          </button>
+          <button type="button" class="btn btn-ghost" id="newVideoBtn">
+            Novo Vídeo
+          </button>
+        </div>
+      </div>
+
+      <!-- Comparison Preview & Technical Table -->
+      <div class="result-details-grid">
+        <div class="card preview-compare-card">
+          <div class="compare-header">
+            <h3>Prévia de Qualidade</h3>
+            <div class="compare-tabs">
+              <button type="button" class="cmp-tab active" data-cmp="compressed">Comprimido</button>
+              <button type="button" class="cmp-tab" data-cmp="original">Original</button>
+              <button type="button" class="cmp-tab" data-cmp="side">Lado a Lado</button>
+            </div>
+          </div>
+
+          <div class="compare-stage single" id="compareStage">
+            <div class="compare-pane" id="paneCompressed">
+              <span class="pane-tag emerald">Comprimido (<span id="paneCompSize">--</span>)</span>
+              <video id="resultVideoCompressed" controls playsinline preload="metadata"></video>
+            </div>
+            <div class="compare-pane hidden" id="paneOriginal">
+              <span class="pane-tag">Original (<span id="paneOrigSize">--</span>)</span>
+              <video id="resultVideoOriginal" controls playsinline preload="metadata"></video>
+            </div>
+          </div>
+          <div class="sync-bar hidden" id="syncBar">
+            <button type="button" class="btn btn-sm btn-secondary" id="syncPlayBtn">▶ Reproduzir Sincronizado</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="syncRestartBtn">↺ Reiniciar Ambos</button>
+          </div>
+        </div>
+
+        <div class="card stats-compare-card">
+          <h3>Detalhes Técnicos</h3>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Propriedade</th>
+                <th>Original</th>
+                <th>Comprimido</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tamanho</td>
+                <td id="tblOrigSize">--</td>
+                <td id="tblCompSize" class="emerald-text bold">--</td>
+              </tr>
+              <tr>
+                <td>Resolução</td>
+                <td id="tblOrigRes">--</td>
+                <td id="tblCompRes">--</td>
+              </tr>
+              <tr>
+                <td>Bitrate Total</td>
+                <td id="tblOrigBitrate">--</td>
+                <td id="tblCompBitrate">--</td>
+              </tr>
+              <tr>
+                <td>Codec Vídeo</td>
+                <td id="tblOrigCodec">--</td>
+                <td id="tblCompCodec">--</td>
+              </tr>
+              <tr>
+                <td>FPS</td>
+                <td id="tblOrigFps">--</td>
+                <td id="tblCompFps">--</td>
+              </tr>
+              <tr>
+                <td>Áudio</td>
+                <td id="tblOrigAudio">--</td>
+                <td id="tblCompAudio">--</td>
+              </tr>
+              <tr>
+                <td>Tempo Gasto</td>
+                <td>—</td>
+                <td id="tblProcTime">--</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION HISTORY -->
+    <section id="historySection" class="history-section hidden">
+      <div class="history-header">
+        <h3>Histórico desta Sessão</h3>
+        <span class="history-count" id="historyCount">0 arquivos</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
